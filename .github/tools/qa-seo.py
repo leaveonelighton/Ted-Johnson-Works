@@ -4,10 +4,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
-
 ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = 'https://tedjohnsonworks.com/'
-
 
 class Signals(HTMLParser):
     def __init__(self, text):
@@ -19,7 +17,6 @@ class Signals(HTMLParser):
             self.canonicals.append(a.get('href'))
         if tag == 'meta' and a.get('name', '').lower() in ('robots', 'googlebot'):
             self.noindex |= 'noindex' in a.get('content', '').lower()
-
 
 urls = [n.text for n in ET.parse(ROOT / 'sitemap.xml').findall('.//{*}loc')]
 assert len(urls) == len(set(urls)), 'Duplicate sitemap URL'
