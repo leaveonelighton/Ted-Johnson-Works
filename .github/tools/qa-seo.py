@@ -24,6 +24,10 @@ indexable = set()
 for path in ROOT.rglob('*.html'):
     if path.relative_to(ROOT).parts[0] in ('.git', '.github'):
         continue
+    # Domain verification is a static token, not a navigable page.
+    if path == ROOT / 'openai-business-profile-7f46e99de90cba6e4c364f4b8162501a954b3c4abc6e286e4395bdd6aca136c6.html':
+        assert ORIGIN + path.name not in urls, 'Verification file in sitemap'
+        continue
     signals = Signals(path.read_text())
     assert len(signals.canonicals) == 1, f'{path}: expected one canonical'
     canonical = signals.canonicals[0]
