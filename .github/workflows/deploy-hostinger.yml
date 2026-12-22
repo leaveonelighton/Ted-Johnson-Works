@@ -39,7 +39,13 @@ jobs:
           grep -Fq 'You May Not Need More Muscle' "$deploy_dir/body-works.html"
           grep -Fq 'Buy the Paperback' "$deploy_dir/body-works.html"
           grep -Fq 'Get the Kindle Edition' "$deploy_dir/body-works.html"
-          grep -Fq 'As an Amazon Associate I earn from qualifying purchases.' "$deploy_dir/picks.html"
+          for page in picks.html 12-things-youll-actually-use.html food-works.html articles/ai-for-people-who-dont-want-to-become-ai-experts.html; do
+            grep -Fq "Amazon referral links are paused." "$deploy_dir/$page"
+            if grep -Ei "mybookwebs03c-20|amzn[.]to/|link[.]amazon/|As an Amazon Associate" "$deploy_dir/$page" >/dev/null; then
+              echo "Retired Amazon referral content found in $page" >&2
+              exit 1
+            fi
+          done
 
           echo "DEPLOY_DIR=$deploy_dir" >> "$GITHUB_ENV"
 
