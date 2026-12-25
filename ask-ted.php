@@ -32,6 +32,16 @@ function tally($event,$source){
  }catch(Throwable $e){}
 }
 $topics=['phone','computer','business'];
+$dirSource=$_GET['directory']??'';
+$dirValid=in_array($dirSource,['google','bing','bigtexhub','apple','nextdoor'],true);
+if(isset($_GET['directory']) && isset($_GET['event'])){
+ $action=$_GET['event'];
+ if(!$dirValid||!in_array($action,['arrival','download','offer','stripe'],true)||
+    $_SERVER['REQUEST_METHOD']!=='POST'||!in_array($_SERVER['HTTP_ORIGIN']??'',['https://tedjohnsonworks.com','https://www.tedjohnsonworks.com'],true)||
+    !empty($_POST)||!empty($_FILES)||($_SERVER['CONTENT_LENGTH']??0)>0){http_response_code(403);exit;}
+ tally('ref-'.$action,'dir-'.$dirSource);
+ http_response_code(204);exit;
+}
 $src='other';
 $bw=($_GET['via']??'')==='business-works';
 if($bw&&($_GET['guide']??'')==='business')$src='business-works';
@@ -50,7 +60,8 @@ if($get&&isset($_GET['go'])){
  if(!is_string($to)||!isset($routes[$to]))reply(404,'Unknown destination','Choose a guide.');
  $pdf=($_GET['via']??'')==='pdf';
  if($to==='business'&&($pdf||$bw)){
-  $routes['business']='/business.html?via='.($pdf?'scorecard-pdf':'business-works').'#checkup';
+  $tag=$dirValid&&$bw?'&utm_source='.$dirSource.'&utm_campaign=tjw_local':'';
+  $routes['business']='/business.html?via='.($pdf?'scorecard-pdf':'business-works').$tag.'#checkup';
  }
  tally('click-'.$to,$pdf?'pdf':(($bw&&$to==='business')?'business-works':'page'));
  header('Location: '.$routes[$to],true,302);exit;
