@@ -67,4 +67,31 @@
   });
 })();
 </script>
+<script>
+(() => {
+ const args = new URLSearchParams(location.search);
+ const source = args.get('utm_source');
+ if (!['google','bing','bigtexhub','apple','nextdoor'].includes(source) ||
+     args.get('utm_campaign') !== 'tjw_local' || navigator.globalPrivacyControl ||
+     navigator.doNotTrack === '1' || document.prerendering) return;
+ const count = kind => fetch('/ask-ted.php?directory='+source+'&event='+kind,
+  {method:'POST',credentials:'omit',keepalive:true,referrerPolicy:'origin'}).catch(()=>{});
+ if (!args.has('via')) count('arrival');
+ document.querySelectorAll('#scorecard a').forEach(a=>{
+  const link = new URL(a.href);
+  if(link.searchParams.get('go')==='business'){
+   link.searchParams.set('directory',source);
+   a.href=link.href;
+  }
+  a.addEventListener('click',e=>{
+   if(e.isTrusted && !e.defaultPrevented) count(link.searchParams.has('guide')?'download':'offer');
+  });
+ });
+ document.querySelectorAll('a[data-offer="checkup"][data-field="checkout"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+   if(e.isTrusted && !e.defaultPrevented && a.hostname==='buy.stripe.com') count('stripe');
+  });
+ });
+})();
+</script>
 </body></html>
