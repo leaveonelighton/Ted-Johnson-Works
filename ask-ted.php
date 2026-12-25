@@ -9,7 +9,7 @@ function reply($code,$title,$message){
  exit;
 }
 function unavailable(){reply(503,'Unable to save','Please try again later.');}
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin');
 function privateDir($name){
  umask(0077);
  $dir=dirname(__DIR__).'/tjw-'.$name;
