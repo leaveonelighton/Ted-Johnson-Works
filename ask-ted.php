@@ -33,6 +33,15 @@ function tally($event,$source){
 }
 $topics=['phone','computer','business'];
 $src='other';
+$bw=($_GET['via']??'')==='business-works';
+if($bw&&($_GET['guide']??'')==='business')$src='business-works';
+if(isset($_GET['checkout'])){
+ $via=$_GET['checkout'];
+ if($_SERVER['REQUEST_METHOD']!=='POST'||!in_array($_SERVER['HTTP_ORIGIN']??'',['https://tedjohnsonworks.com','https://www.tedjohnsonworks.com'],true)||!in_array($via,['business-works','scorecard-pdf'],true)||!empty($_POST)||!empty($_FILES)){http_response_code(403);exit;}
+ tally('checkout-business',$via);
+ http_response_code(204);exit;
+}
+
 if(($_GET['utm_source']??'')==='linkedin'&&($_GET['utm_campaign']??'')==='ask_ted_jan27'&&($_GET['utm_content']??'')===($_GET['guide']??'ask'))$src='linkedin';
 $get=$_SERVER['REQUEST_METHOD']==='GET';
 $routes=['computer'=>'/quick-tech-help.html#clarity-call','business'=>'/business.html#checkup','phone'=>'/articles/congratulations-ive-just-protected-you-from-yourself.html'];
@@ -40,7 +49,10 @@ if($get&&isset($_GET['go'])){
  $to=$_GET['go'];
  if(!is_string($to)||!isset($routes[$to]))reply(404,'Unknown destination','Choose a guide.');
  $pdf=($_GET['via']??'')==='pdf';
- tally('click-'.$to,$pdf?'pdf':'page');
+ if($to==='business'&&($pdf||$bw)){
+  $routes['business']='/business.html?via='.($pdf?'scorecard-pdf':'business-works').'#checkup';
+ }
+ tally('click-'.$to,$pdf?'pdf':(($bw&&$to==='business')?'business-works':'page'));
  header('Location: '.$routes[$to],true,302);exit;
 }
 if($get&&!isset($_GET['received'])&&!isset($_GET['guide'])){
