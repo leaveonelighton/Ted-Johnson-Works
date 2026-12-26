@@ -65,3 +65,34 @@
   tracker.async = true;
   document.head.appendChild(tracker);
 })();
+
+// LinkedIn links always work directly, even if analytics is blocked.
+(() => {
+  const destinations = {
+    personal: 'https://www.linkedin.com/in/theodore-johnson-8a2518292/',
+    company: 'https://www.linkedin.com/company/ted-johnson-works/'
+  };
+  const footer = document.querySelector('footer, .end');
+  if (footer && !footer.querySelector('[data-tjw-linkedin]')) {
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px auto;max-width:90%;justify-content:center;font-weight:600';
+    Object.entries(destinations).forEach(([key,href])=>{
+      const a=document.createElement('a');
+      a.href=href;
+      a.dataset.tjwLinkedin=key;
+      a.textContent=key==='personal'?'Ted on LinkedIn':'TJW on LinkedIn';
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      row.append(a);
+    });
+    footer.append(row);
+  }
+  function track(e) {
+    if (!e.isTrusted || e.defaultPrevented || navigator.globalPrivacyControl || navigator.doNotTrack==='1' || document.prerendering) return;
+    const a=e.target.closest('a[data-tjw-linkedin]');
+    if (!a || a.href!==destinations[a.dataset.tjwLinkedin]) return;
+    fetch('/linkedin-click.php?to='+a.dataset.tjwLinkedin,{method:'POST',credentials:'omit',referrerPolicy:'origin',keepalive:true}).catch(()=>{});
+  }
+  document.addEventListener('click',track);
+  document.addEventListener('auxclick',e=>{if(e.button===1)track(e)});
+})();
